@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoomMe - Find Your Perfect Roommate</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">Room<span class="highlight">Me</span></a>
+            <button class="hamburger" id="hamburger">
+                <i class="fas fa-bars"></i>
+            </button>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li id="navAuthContainer">
+                    <a href="#" id="loginBtn">Login</a>
+                    <a href="#" id="signupBtn" class="btn btn-secondary">Sign Up</a>
+                    <a href="#" id="logoutBtn" class="btn btn-secondary hidden">Logout</a>
+                </li>
+                <li><a href="post-profile.html" class="btn btn-primary">Post Profile</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main id="main-content">
+        <header class="hero">
+            <div class="container hero-content">
+                <h1>Find Your Perfect Roommate in <span class="text-maroon">Kathmandu</span></h1>
+                <p>Connect with verified students and professionals looking for roommates</p>
+                <div class="hero-buttons">
+                    <button onclick="document.getElementById('search-section').scrollIntoView({behavior: 'smooth'})" class="btn btn-primary">Start Searching</button>
+                </div>
+            </div>
+        </header>
+
+        <section id="search-section" class="section search-section">
+            <div class="container">
+                <div class="search-card">
+                    <h2>Search by Location</h2>
+                    <form class="search-form" id="searchForm">
+                        <div class="form-group">
+                            <label for="location-search">Select Area</label>
+                            <div class="select-wrapper">
+                                <select id="location-search" required>
+                                    <option value="" disabled selected>Choose a location...</option>
+                                    <option value="Chabahil">Chabahil</option>
+                                    <option value="Dhumbarahi">Dhumbarahi</option>
+                                    <option value="Thamel">Thamel</option>
+                                    <option value="Baneshwor">Baneshwor</option>
+                                    <option value="Koteshwor">Koteshwor</option>
+                                    <option value="Maharajgunj">Maharajgunj</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary search-btn">
+                            Search <i class="fas fa-search"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+    <!-- My Profile (visible when logged in and profile exists) -->
+    <section id="my-profile-section" class="section hidden">
+        <div class="container">
+            <h2>Your Profile</h2>
+            <div id="my-profile" class="profile-card">
+                <!-- Filled dynamically when logged in -->
+            </div>
+            <div style="margin-top:12px;">
+                <a href="post-profile.html" class="btn btn-primary" id="editProfileBtn">Edit Profile</a>
+            </div>
+        </div>
+    </section>
+    </main>
+
+    <section id="results-section" class="section results-section hidden">
+        <div class="container">
+            <div class="results-header">
+                <button id="backToSearch" class="btn-text"><i class="fas fa-arrow-left"></i> Back</button>
+                <h2 id="results-title">Your Roommate Matches</h2>
+                <p id="results-count"></p>
+            </div>
+
+            <div id="loader" class="loader hidden"></div>
+
+            <div id="matches-container" class="matches-grid hidden">
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 RoomMe. Find your perfect roommate.</p>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Login</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary full-width">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Create Account</h2>
+            <form id="signupForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number (Optional)</label>
+                    <input type="tel" placeholder="98XXXXXXXX">
+                </div>
+                <div class="form-group">
+                    <label>I am a...</label>
+                    <select required>
+                        <option value="student">Student</option>
+                        <option value="professional">Working Professional</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" required>
+                </div>
+                <button type="submit" class="btn btn-secondary full-width">Sign Up</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Contact Info Modal -->
+    <div id="contactModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Contact Information</h2>
+            <div id="contactInfo">
+                <div class="contact-item">
+                    <i class="fas fa-user"></i>
+                    <span id="contactName"></span>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <a href="#" id="contactEmail"></a>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-phone"></i>
+                    <span id="contactPhone"></span>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span id="contactLocation"></span>
+                </div>
+                <div class="contact-bio">
+                    <h3>About</h3>
+                    <p id="contactBio"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Base Override -->
+    <script>
+        window.API_BASE_OVERRIDE = '/roomme2/api';
+        console.log('API Base Override SET to:', window.API_BASE_OVERRIDE);
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

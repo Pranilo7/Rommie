@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Profile - RoomMe</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">Room<span class="highlight">Me</span></a>
+            <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="post-profile.html" class="active">Post Profile</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="section form-section">
+        <div class="container">
+            <div class="form-wrapper">
+                <h2>Create Profile</h2>
+                <p>Fill out your details to find a match.</p>
+                
+                <form id="postProfileForm">
+                    <fieldset>
+                        <legend>The Basics</legend>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" id="profileName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="profileEmail" required>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Requirements</legend>
+                        <div class="form-group">
+                            <label>Area</label>
+                            <select id="profileLocation" required>
+                                <option value="" disabled selected>Select Area</option>
+                                <option value="Chabahil">Chabahil</option>
+                                <option value="Thamel">Thamel</option>
+                                <option value="Baneshwor">Baneshwor</option>
+                                <option value="Koteshwor">Koteshwor</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Budget (NPR)</label>
+                            <div class="slider-container">
+                                <span class="range-label">3k</span>
+                                <input type="range" min="3000" max="8000" value="5000" step="500" class="slider" id="budgetRange">
+                                <span class="range-label">8k</span>
+                            </div>
+                            <div class="budget-display">Selected: NPR <span id="budgetVal">5000</span></div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Preferences</legend>
+                        <div class="preference-grid">
+                            <label class="checkbox-box">
+                                <input type="checkbox" id="prefPet"> Pet Friendly
+                            </label>
+                            <label class="checkbox-box">
+                                <input type="checkbox" id="prefSmoke"> Smoke Free
+                            </label>
+                            <label class="checkbox-box">
+                                <input type="checkbox" id="prefClean"> Very Clean
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>About Me</legend>
+                        <div class="form-group">
+                            <label>Bio (Min 8 characters)</label>
+                            <textarea id="profileBio" rows="4" minlength="8" placeholder="I am a student at..." required></textarea>
+                            <small id="bioCount" style="float: right; color: #666;">0 chars</small>
+                        </div>
+                    </fieldset>
+
+                    <button type="submit" class="btn btn-primary full-width">Post Profile</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- API Base Override - FORCED -->
+    <script>
+        window.API_BASE_OVERRIDE = '/roomme2/api';
+        console.log('API Base Override SET to:', window.API_BASE_OVERRIDE);
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

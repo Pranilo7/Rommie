@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Path Checker</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #f5f5f5; }
+        .info { background: white; padding: 15px; margin: 10px 0; border-left: 4px solid #2196F3; }
+        .error { background: #ffebee; padding: 15px; margin: 10px 0; border-left: 4px solid #f44336; }
+        .success { background: #e8f5e9; padding: 15px; margin: 10px 0; border-left: 4px solid #4caf50; }
+        h1 { color: #333; }
+        pre { background: #fff; padding: 10px; border: 1px solid #ddd; overflow-x: auto; }
+        button { padding: 15px 30px; font-size: 16px; background: #2196F3; color: white; border: none; cursor: pointer; margin: 10px 5px; }
+        button:hover { background: #1976D2; }
+    </style>
+</head>
+<body>
+    <h1>🔍 API Path Diagnostic Tool</h1>
+    <div id="output"></div>
+    <button onclick="runDiagnostics()">🔬 Run Full Diagnostics</button>
+    <button onclick="testEndpoints()">🧪 Test All Endpoints</button>
+
+    <script>
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const div = document.createElement('div');
+            div.className = type;
+            div.innerHTML = message;
+            output.appendChild(div);
+        }
+
+        function runDiagnostics() {
+            document.getElementById('output').innerHTML = '';
+            
+            log('<h2>📋 System Information</h2>', 'info');
+            
+            // Calculate API path the same way script.js does
+            const path = window.location.pathname;
+            let dir = path;
+            const lastSlash = path.lastIndexOf('/');
+            if (lastSlash > 0) {
+                dir = path.substring(0, lastSlash);
+            } else {
+                dir = '/';
+            }
+            let apiPath = dir === '/' ? '/api' : dir + '/api';
+            apiPath = apiPath.replace(/([^:]\/)\/+/g, '$1');
+            
+            log(`<strong>Full URL:</strong> ${window.location.href}`, 'info');
+            log(`<strong>Protocol:</strong> ${window.location.protocol}`, window.location.protocol === 'http:' ? 'success' : 'error');
+            log(`<strong>Host:</strong> ${window.location.host}`, 'info');
+            log(`<strong>Pathname:</strong> ${window.location.pathname}`, 'info');
+            log(`<strong>Calculated Directory:</strong> ${dir}`, 'info');
+            log(`<strong>Calculated API Base:</strong> ${apiPath}`, 'info');
+            log(`<strong>Full API Base URL:</strong> ${window.location.origin}${apiPath}`, 'info');
+            
+            // Check protocol
+            if (window.location.protocol === 'file:') {
+                log('<h3>❌ ERROR: You are accessing via file:// protocol!</h3>', 'error');
+                log('You MUST access via http://localhost/roomme2/ instead!', 'error');
+                log('Close this file and type in browser: <strong>http://localhost/roomme2/</strong>', 'error');
+                return;
+            }
+            
+            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+                log('<h3>✅ Good: Accessing via HTTP protocol</h3>', 'success');
+            }
+            
+            // Test calculated paths
+            log('<h2>🧪 Testing Calculated Paths</h2>', 'info');
+            
+            const testUrls = [
+                `${window.location.origin}${apiPath}/test.php`,
+                `${window.location.origin}${apiPath}/auth/me.php`,
+                `${window.location.origin}${apiPath}/auth/login.php`,
+                `${window.location.origin}${apiPath}/auth/signup.php`
+            ];
+            
+            testUrls.forEach(url => {
+                log(`Testing: <code>${url}</code>`, 'info');
+                fetch(url, { method: 'GET' })
+                    .then(response => {
+                        if (response.status === 404) {
+                            log(`❌ 404 Not Found: <code>${url}</code>`, 'error');
+                        } else {
+                            log(`✅ ${response.status} ${response.statusText}: <code>${url}</code>`, 'success');
+                        }
+                    })
+                    .catch(error => {
+                        log(`❌ Error: ${error.message} for <code>${url}</code>`, 'error');
+                    });
+            });
+        }
+
+        async function testEndpoints() {
+            document.getElementById('output').innerHTML = '';
+            log('<h2>🧪 Testing All API Endpoints</h2>', 'info');
+            
+            const path = window.location.pathname;
+            let dir = path.substring(0, path.lastIndexOf('/'));
+            if (!dir) dir = '/';
+            let apiPath = dir === '/' ? '/api' : dir + '/api';
+            apiPath = apiPath.replace(/([^:]\/)\/+/g, '$1');
+            
+            const endpoints = [
+                { url: `${apiPath}/test.php`, method: 'GET', name: 'Test Endpoint' },
+                { url: `${apiPath}/auth/me.php`, method: 'GET', name: 'Auth Me' },
+                { url: `${apiPath}/auth/login.php`, method: 'POST', name: 'Login' },
+                { url: `${apiPath}/auth/signup.php`, method: 'POST', name: 'Signup' },
+                { url: `${apiPath}/search.php`, method: 'GET', name: 'Search' }
+            ];
+            
+            for (const endpoint of endpoints) {
+                log(`<h3>Testing: ${endpoint.name}</h3>`, 'info');
+                log(`URL: <code>${window.location.origin}${endpoint.url}</code>`, 'info');
+                
+                try {
+                    const options = { method: endpoint.method };
+                    if (endpoint.method === 'POST') {
+                        options.headers = { 'Content-Type': 'application/json' };
+                        options.body = JSON.stringify({ test: true });
+                    }
+                    
+                    const response = await fetch(endpoint.url, options);
+                    const text = await response.text();
+                    
+                    if (response.status === 404) {
+                        log(`❌ 404 NOT FOUND`, 'error');
+                        log(`Response (first 300 chars): <pre>${text.substring(0, 300)}</pre>`, 'error');
+                    } else if (response.status >= 200 && response.status < 300) {
+                        log(`✅ ${response.status} OK`, 'success');
+                        try {
+                            const json = JSON.parse(text);
+                            log(`Response: <pre>${JSON.stringify(json, null, 2).substring(0, 500)}</pre>`, 'success');
+                        } catch (e) {
+                            log(`Response: <pre>${text.substring(0, 300)}</pre>`, 'info');
+                        }
+                    } else {
+                        log(`⚠ ${response.status} ${response.statusText}`, 'info');
+                        log(`Response: <pre>${text.substring(0, 300)}</pre>`, 'info');
+                    }
+                } catch (error) {
+                    log(`❌ Error: ${error.message}`, 'error');
+                }
+                
+                log('<hr>', 'info');
+            }
+        }
+
+        // Auto-run on load
+        window.addEventListener('load', () => {
+            log('<h2>⚠️ Instructions</h2>', 'info');
+            log('1. Make sure you accessed this page via: <strong>http://localhost/roomme2/check_api_path.html</strong>', 'info');
+            log('2. Click "Run Full Diagnostics" to see path calculation', 'info');
+            log('3. Click "Test All Endpoints" to test if endpoints are accessible', 'info');
+            log('<hr>', 'info');
+            
+            if (window.location.protocol === 'file:') {
+                log('<h3>❌ ERROR DETECTED!</h3>', 'error');
+                log('You are accessing this file via <strong>file://</strong> protocol!', 'error');
+                log('This will NOT work. You MUST use <strong>http://localhost/roomme2/</strong>', 'error');
+            } else {
+                runDiagnostics();
+            }
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Debug</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .info { background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .error { background: #ffe0e0; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background: #e0ffe0; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        button { padding: 10px 20px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>API Path Debugging</h1>
+    <div id="info"></div>
+    <button onclick="testAPI()">Test API Endpoints</button>
+    <div id="results"></div>
+
+    <script>
+        const path = window.location.pathname;
+        const dir = path.substring(0, path.lastIndexOf('/'));
+        const apiPath = dir + '/api';
+        
+        const info = `
+            <div class="info">
+                <h3>Current Location Info:</h3>
+                <p><strong>Full URL:</strong> ${window.location.href}</p>
+                <p><strong>Pathname:</strong> ${window.location.pathname}</p>
+                <p><strong>Directory:</strong> ${dir}</p>
+                <p><strong>Calculated API Base:</strong> ${apiPath}</p>
+                <p><strong>Test URL:</strong> ${window.location.origin}${apiPath}/test.php</p>
+                <p><strong>Login URL:</strong> ${window.location.origin}${apiPath}/auth/login.php</p>
+            </div>
+        `;
+        document.getElementById('info').innerHTML = info;
+
+        async function testAPI() {
+            const results = document.getElementById('results');
+            results.innerHTML = '<h3>Testing...</h3>';
+
+            // Test 1: Test endpoint
+            try {
+                const testUrl = `${window.location.origin}${apiPath}/test.php`;
+                results.innerHTML += `<div class="info">Testing: ${testUrl}</div>`;
+                const response = await fetch(testUrl);
+                const text = await response.text();
+                if (response.ok) {
+                    results.innerHTML += `<div class="success">✓ Test endpoint OK (${response.status})</div>`;
+                    results.innerHTML += `<pre>${text}</pre>`;
+                } else {
+                    results.innerHTML += `<div class="error">✗ Test endpoint FAILED (${response.status})</div>`;
+                    results.innerHTML += `<pre>${text.substring(0, 500)}</pre>`;
+                }
+            } catch (error) {
+                results.innerHTML += `<div class="error">✗ Test endpoint ERROR: ${error.message}</div>`;
+            }
+
+            // Test 2: Auth me endpoint
+            try {
+                const meUrl = `${window.location.origin}${apiPath}/auth/me.php`;
+                results.innerHTML += `<div class="info">Testing: ${meUrl}</div>`;
+                const response = await fetch(meUrl);
+                const text = await response.text();
+                if (response.ok) {
+                    results.innerHTML += `<div class="success">✓ /auth/me.php OK (${response.status})</div>`;
+                } else {
+                    results.innerHTML += `<div class="error">✗ /auth/me.php FAILED (${response.status})</div>`;
+                    results.innerHTML += `<pre>${text.substring(0, 500)}</pre>`;
+                }
+            } catch (error) {
+                results.innerHTML += `<div class="error">✗ /auth/me.php ERROR: ${error.message}</div>`;
+            }
+
+            // Test 3: Login endpoint
+            try {
+                const loginUrl = `${window.location.origin}${apiPath}/auth/login.php`;
+                results.innerHTML += `<div class="info">Testing: ${loginUrl}</div>`;
+                const response = await fetch(loginUrl, { method: 'POST' });
+                const text = await response.text();
+                if (response.status === 400 || response.status === 401) {
+                    // Expected for POST without data
+                    results.innerHTML += `<div class="success">✓ /auth/login.php accessible (${response.status} - expected)</div>`;
+                } else if (response.status === 404) {
+                    results.innerHTML += `<div class="error">✗ /auth/login.php NOT FOUND (404)</div>`;
+                    results.innerHTML += `<pre>${text.substring(0, 500)}</pre>`;
+                } else {
+                    results.innerHTML += `<div class="info">/auth/login.php returned: ${response.status}</div>`;
+                }
+            } catch (error) {
+                results.innerHTML += `<div class="error">✗ /auth/login.php ERROR: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,14 @@
+{
+    "name": "roomme/backend",
+    "description": "RoomMe PHP Backend",
+    "require": {
+        "php": ">=8.0",
+        "phpmailer/phpmailer": "^6.9"
+    },
+    "autoload": {
+        "psr-4": {
+            "RoomMe\\": "src/"
+        }
+    }
+}
+
